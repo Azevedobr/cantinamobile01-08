@@ -4,33 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
+import '../services/order_service.dart';
+import '../models/order.dart';
+import '../models/cart_item.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
-
-  final List<Map<String, dynamic>> _orders = const [
-    {
-      'id': '#001',
-      'date': '15/12/2024',
-      'items': ['Salada Caesar', 'Smoothie Verde'],
-      'total': 43.40,
-      'status': 'Entregue'
-    },
-    {
-      'id': '#002',
-      'date': '12/12/2024',
-      'items': ['Bowl de Açaí', 'Suco Natural'],
-      'total': 30.50,
-      'status': 'Entregue'
-    },
-    {
-      'id': '#003',
-      'date': '10/12/2024',
-      'items': ['Sanduíche Natural'],
-      'total': 12.90,
-      'status': 'Cancelado'
-    },
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +31,7 @@ class HistoryScreen extends StatelessWidget {
             children: [
               _buildHeader(context),
               Expanded(
-                child: ListView.builder(
-                  padding: Responsive.paddingHorizontal(context, 6.4),
-                  itemCount: _orders.length,
-                  itemBuilder: (context, index) => _buildOrderCard(context, _orders[index], index),
-                ),
+                child: _buildOrdersList(context),
               ),
             ],
           ),
@@ -90,8 +65,41 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderCard(BuildContext context, Map<String, dynamic> order, int index) {
-    final isDelivered = order['status'] == 'Entregue';
+  Widget _buildOrdersList(BuildContext context) {
+    final orders = OrderService().orders;
+    
+    if (orders.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const FaIcon(
+              FontAwesomeIcons.clockRotateLeft,
+              size: 80,
+              color: Colors.white54,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Nenhum pedido encontrado',
+              style: GoogleFonts.poppins(
+                fontSize: Responsive.sp(context, 18),
+                color: Colors.white54,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    
+    return ListView.builder(
+      padding: Responsive.paddingHorizontal(context, 6.4),
+      itemCount: orders.length,
+      itemBuilder: (context, index) => _buildOrderCard(context, orders[index], index),
+    );
+  }
+
+  Widget _buildOrderCard(BuildContext context, Order order, int index) {
+    final isDelivered = order.status == OrderStatus.completed;
     
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -114,7 +122,7 @@ class HistoryScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Pedido ${order['id']}',
+                'Pedido ${order.id}',
                 style: GoogleFonts.poppins(
                   fontSize: Responsive.sp(context, 16),
                   fontWeight: FontWeight.bold,
@@ -128,7 +136,7 @@ class HistoryScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  order['status'],
+                  order.status.displayName,
                   style: GoogleFonts.poppins(
                     fontSize: Responsive.sp(context, 12),
                     fontWeight: FontWeight.w600,
@@ -139,15 +147,32 @@ class HistoryScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            order['date'],
-            style: GoogleFonts.poppins(
-              fontSize: Responsive.sp(context, 14),
-              color: Colors.white.withOpacity(0.6),
-            ),
+          Row(
+            children: [
+              Text(
+                '${order.formattedDate} às ${order.formattedTime}',
+                style: GoogleFonts.poppins(
+                  fontSize: Responsive.sp(context, 14),
+                  color: Colors.white.withOpacity(0.6),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                order.paymentMethod.icon,
+                style: const TextStyle(fontSize: 16),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                order.paymentMethod.displayName,
+                style: GoogleFonts.poppins(
+                  fontSize: Responsive.sp(context, 12),
+                  color: Colors.white.withOpacity(0.6),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          ...order['items'].map<Widget>((item) => Padding(
+          ...order.itemNames.map<Widget>((item) => Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               '• $item',
@@ -157,6 +182,40 @@ class HistoryScreen extends StatelessWidget {
               ),
             ),
           )).toList(),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: [
+                const FaIcon(
+                  FontAwesomeIcons.key,
+                  size: 14,
+                  color: Colors.white54,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Senha: ',
+                  style: GoogleFonts.poppins(
+                    fontSize: Responsive.sp(context, 14),
+                    color: Colors.white54,
+                  ),
+                ),
+                Text(
+                  order.password,
+                  style: GoogleFonts.poppins(
+                    fontSize: Responsive.sp(context, 14),
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryColor,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -170,7 +229,7 @@ class HistoryScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'R\$ ${order['total'].toStringAsFixed(2)}',
+                'R\$ ${order.total.toStringAsFixed(2)}',
                 style: GoogleFonts.poppins(
                   fontSize: Responsive.sp(context, 18),
                   fontWeight: FontWeight.bold,

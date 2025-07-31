@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   int _selectedCategoryIndex = 0;
+  String _searchQuery = '';
 
   final List<String> _categories = [
     'Todos',
@@ -25,11 +26,23 @@ class _HomeScreenState extends State<HomeScreen> {
     'Frutas'
   ];
 
-  final List<Map<String, dynamic>> _products = [
+  final List<Map<String, dynamic>> _allProducts = [
     {
       'name': 'Sanduíche Natural',
       'price': 'R\$ 12,90',
       'image': '🥪',
+      'category': 'Lanches'
+    },
+    {
+      'name': 'Hambúrguer Vegano',
+      'price': 'R\$ 15,90',
+      'image': '🍔',
+      'category': 'Lanches'
+    },
+    {
+      'name': 'Wrap de Frango',
+      'price': 'R\$ 14,50',
+      'image': '🌯',
       'category': 'Lanches'
     },
     {
@@ -39,9 +52,33 @@ class _HomeScreenState extends State<HomeScreen> {
       'category': 'Bebidas'
     },
     {
+      'name': 'Água de Coco',
+      'price': 'R\$ 6,00',
+      'image': '🥥',
+      'category': 'Bebidas'
+    },
+    {
+      'name': 'Smoothie Verde',
+      'price': 'R\$ 12,00',
+      'image': '🥤',
+      'category': 'Bebidas'
+    },
+    {
       'name': 'Brownie Fit',
       'price': 'R\$ 6,90',
       'image': '🍫',
+      'category': 'Doces'
+    },
+    {
+      'name': 'Pudim de Chia',
+      'price': 'R\$ 8,50',
+      'image': '🍮',
+      'category': 'Doces'
+    },
+    {
+      'name': 'Cookie Integral',
+      'price': 'R\$ 4,90',
+      'image': '🍪',
       'category': 'Doces'
     },
     {
@@ -50,7 +87,66 @@ class _HomeScreenState extends State<HomeScreen> {
       'image': '🥟',
       'category': 'Salgados'
     },
+    {
+      'name': 'Pastel Assado',
+      'price': 'R\$ 5,90',
+      'image': '🥟',
+      'category': 'Salgados'
+    },
+    {
+      'name': 'Esfirra de Espinafre',
+      'price': 'R\$ 6,50',
+      'image': '🥙',
+      'category': 'Salgados'
+    },
+    {
+      'name': 'Maçã',
+      'price': 'R\$ 3,50',
+      'image': '🍎',
+      'category': 'Frutas'
+    },
+    {
+      'name': 'Banana',
+      'price': 'R\$ 2,90',
+      'image': '🍌',
+      'category': 'Frutas'
+    },
+    {
+      'name': 'Salada de Frutas',
+      'price': 'R\$ 9,90',
+      'image': '🥗',
+      'category': 'Frutas'
+    },
   ];
+
+  List<Map<String, dynamic>> get _filteredProducts {
+    List<Map<String, dynamic>> products = _allProducts;
+    
+    // Filtrar por categoria
+    if (_selectedCategoryIndex != 0) {
+      final selectedCategory = _categories[_selectedCategoryIndex];
+      products = products.where((product) => product['category'] == selectedCategory).toList();
+    }
+    
+    // Filtrar por pesquisa
+    if (_searchQuery.isNotEmpty) {
+      products = products.where((product) {
+        return product['name'].toLowerCase().contains(_searchQuery.toLowerCase());
+      }).toList();
+    }
+    
+    return products;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -120,40 +216,43 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ).animate().fadeIn(delay: 200.ms),
           const Spacer(),
-          Stack(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const FaIcon(
-                  FontAwesomeIcons.shoppingCart,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: AppTheme.secondaryColor,
-                    shape: BoxShape.circle,
+          GestureDetector(
+            onTap: () => Navigator.pushNamed(context, '/cart'),
+            child: Stack(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceColor,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    '2',
-                    style: GoogleFonts.poppins(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                  child: const FaIcon(
+                    FontAwesomeIcons.shoppingCart,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AppTheme.secondaryColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '3',
+                      style: GoogleFonts.poppins(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ).animate().fadeIn(delay: 400.ms).slideX(begin: 0.3),
         ],
       ),
@@ -178,6 +277,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: TextField(
           controller: _searchController,
           style: GoogleFonts.poppins(color: Colors.white),
+          onChanged: (value) {
+            setState(() {
+              _searchQuery = value;
+            });
+          },
           decoration: InputDecoration(
             hintText: 'Buscar produtos...',
             hintStyle: GoogleFonts.poppins(
@@ -188,6 +292,21 @@ class _HomeScreenState extends State<HomeScreen> {
               color: Colors.white54,
               size: 18,
             ),
+            suffixIcon: _searchQuery.isNotEmpty
+                ? IconButton(
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {
+                        _searchQuery = '';
+                      });
+                    },
+                    icon: const FaIcon(
+                      FontAwesomeIcons.xmark,
+                      color: Colors.white54,
+                      size: 16,
+                    ),
+                  )
+                : null,
             border: InputBorder.none,
             contentPadding: const EdgeInsets.all(16),
           ),
@@ -254,6 +373,49 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildProductGrid() {
+    final products = _filteredProducts;
+    
+    if (products.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppTheme.surfaceColor.withOpacity(0.5),
+                shape: BoxShape.circle,
+              ),
+              child: const FaIcon(
+                FontAwesomeIcons.magnifyingGlass,
+                color: Colors.white54,
+                size: 40,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Nenhum produto encontrado',
+              style: GoogleFonts.poppins(
+                color: Colors.white.withOpacity(0.7),
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _searchQuery.isNotEmpty
+                  ? 'Tente buscar por outro termo'
+                  : 'Não há produtos nesta categoria',
+              style: GoogleFonts.poppins(
+                color: Colors.white.withOpacity(0.5),
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ).animate().fadeIn(),
+      );
+    }
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GridView.builder(
@@ -263,9 +425,9 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
         ),
-        itemCount: _products.length,
+        itemCount: products.length,
         itemBuilder: (context, index) {
-          final product = _products[index];
+          final product = products[index];
           return Container(
             decoration: BoxDecoration(
               color: AppTheme.cardColor,

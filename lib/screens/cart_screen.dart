@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../models/cart_item.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_button.dart';
+import '../services/order_service.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -361,20 +362,99 @@ class _CartScreenState extends State<CartScreen> {
       return;
     }
 
+    // Criar o pedido e adicionar ao histórico
+    final order = OrderService().createOrder(
+      items: cartItems,
+      total: totalAmount,
+      paymentMethod: selectedPaymentMethod!,
+    );
+
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.cardColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        title: const Text(
-          'Pedido Confirmado!',
-          style: TextStyle(color: Colors.white),
+        title: Row(
+          children: [
+            const FaIcon(
+              FontAwesomeIcons.circleCheck,
+              color: Colors.green,
+              size: 24,
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Pedido Confirmado!',
+              style: TextStyle(color: Colors.white),
+            ),
+          ],
         ),
-        content: Text(
-          'Seu pedido foi confirmado e será pago via ${selectedPaymentMethod!.displayName}.\n\nTotal: R\$ ${totalAmount.toStringAsFixed(2)}',
-          style: const TextStyle(color: Colors.white70),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Pedido: ${order.id}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Pagamento: ${selectedPaymentMethod!.displayName}',
+              style: const TextStyle(color: Colors.white70),
+            ),
+            Text(
+              'Total: R\$ ${totalAmount.toStringAsFixed(2)}',
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.primaryColor.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.primaryColor,
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'Senha do Pedido',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    order.password,
+                    style: TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Anote esta senha para retirar seu pedido',
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -384,6 +464,15 @@ class _CartScreenState extends State<CartScreen> {
                 cartItems.clear();
                 selectedPaymentMethod = null;
               });
+              
+              // Mostrar mensagem de sucesso
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Pedido adicionado ao histórico!'),
+                  backgroundColor: Colors.green,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
             },
             child: Text(
               'OK',
