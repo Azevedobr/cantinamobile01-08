@@ -7,6 +7,7 @@ import '../utils/responsive.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/gradient_button.dart';
 import '../utils/validators.dart';
+import '../services/user_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -17,9 +18,142 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController(text: 'João Silva');
-  final _emailController = TextEditingController(text: 'joao.silva@email.com');
-  final _phoneController = TextEditingController(text: '(11) 99999-9999');
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final UserService _userService = UserService();
+  String? _selectedImage;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.text = _userService.name;
+    _emailController.text = _userService.email;
+    _phoneController.text = _userService.phone;
+    _selectedImage = _userService.profileImage;
+  }
+
+  void _selectImage() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppTheme.cardColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Escolher Foto',
+              style: GoogleFonts.poppins(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildImageOption(
+                  icon: FontAwesomeIcons.camera,
+                  label: 'Câmera',
+                  onTap: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _selectedImage = 'camera_image';
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Foto capturada da câmera!',
+                          style: GoogleFonts.poppins(color: Colors.white),
+                        ),
+                        backgroundColor: AppTheme.primaryColor,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    );
+                  },
+                ),
+                _buildImageOption(
+                  icon: FontAwesomeIcons.image,
+                  label: 'Galeria',
+                  onTap: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _selectedImage = 'gallery_image';
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Foto selecionada da galeria!',
+                          style: GoogleFonts.poppins(color: Colors.white),
+                        ),
+                        backgroundColor: AppTheme.primaryColor,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                    );
+                  },
+                ),
+                if (_selectedImage != null)
+                  _buildImageOption(
+                    icon: FontAwesomeIcons.trash,
+                    label: 'Remover',
+                    color: Colors.red,
+                    onTap: () {
+                      Navigator.pop(context);
+                      setState(() {
+                        _selectedImage = null;
+                      });
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageOption({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Color? color,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: (color ?? AppTheme.primaryColor).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: FaIcon(
+              icon,
+              color: color ?? AppTheme.primaryColor,
+              size: 24,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: Colors.white,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -104,9 +238,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           width: 120,
           height: 120,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
-            ),
+            gradient: _selectedImage != null
+                ? null
+                : const LinearGradient(
+                    colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
+                  ),
+            color: _selectedImage != null ? AppTheme.surfaceColor : null,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
@@ -116,34 +253,65 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ],
           ),
-          child: const Center(
-            child: FaIcon(
-              FontAwesomeIcons.user,
-              color: Colors.white,
-              size: 48,
-            ),
-          ),
+          child: _selectedImage != null
+              ? ClipOval(
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    color: AppTheme.primaryColor.withOpacity(0.2),
+                    child: const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FaIcon(
+                            FontAwesomeIcons.image,
+                            color: Colors.white,
+                            size: 32,
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Foto',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : const Center(
+                  child: FaIcon(
+                    FontAwesomeIcons.user,
+                    color: Colors.white,
+                    size: 48,
+                  ),
+                ),
         ).animate().scale(duration: 800.ms, curve: Curves.elasticOut),
         Positioned(
           bottom: 0,
           right: 0,
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppTheme.secondaryColor,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const FaIcon(
-              FontAwesomeIcons.camera,
-              color: Colors.black,
-              size: 16,
+          child: GestureDetector(
+            onTap: _selectImage,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppTheme.secondaryColor,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const FaIcon(
+                FontAwesomeIcons.camera,
+                color: Colors.black,
+                size: 16,
+              ),
             ),
           ),
         ).animate(delay: 500.ms).scale(),
@@ -188,13 +356,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       text: 'Salvar Alterações',
       onPressed: () {
         if (_formKey.currentState!.validate()) {
+          _userService.updateProfile(
+            name: _nameController.text,
+            email: _emailController.text,
+            phone: _phoneController.text,
+            profileImage: _selectedImage,
+          );
+          
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
                 'Perfil atualizado com sucesso!',
-                style: GoogleFonts.poppins(),
+                style: GoogleFonts.poppins(color: Colors.white),
               ),
-              backgroundColor: AppTheme.primaryColor,
+              backgroundColor: Colors.green,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

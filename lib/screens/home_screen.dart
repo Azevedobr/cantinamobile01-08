@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
+import '../models/cart_item.dart';
+import '../services/cart_service.dart';
+import '../providers/app_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,6 +20,31 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   int _selectedCategoryIndex = 0;
   String _searchQuery = '';
+  final CartService _cartService = CartService();
+  
+  void _addToCart(Map<String, dynamic> product) {
+    final cartItem = CartItem(
+      id: product['id'],
+      name: product['name'],
+      price: product['priceValue'],
+      image: product['image'],
+    );
+    
+    _cartService.addItem(cartItem);
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${product['name']} adicionado ao carrinho!',
+          style: GoogleFonts.poppins(color: Colors.white),
+        ),
+        backgroundColor: AppTheme.primaryColor,
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
 
   final List<String> _categories = [
     'Todos',
@@ -28,94 +57,139 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<Map<String, dynamic>> _allProducts = [
     {
+      'id': '1',
       'name': 'Sanduíche Natural',
       'price': 'R\$ 12,90',
+      'priceValue': 12.90,
       'image': '🥪',
-      'category': 'Lanches'
+      'category': 'Lanches',
+      'description': 'Pão integral, 150g'
     },
     {
+      'id': '2',
       'name': 'Hambúrguer Vegano',
       'price': 'R\$ 15,90',
+      'priceValue': 15.90,
       'image': '🍔',
-      'category': 'Lanches'
+      'category': 'Lanches',
+      'description': 'Blend vegetal, 200g'
     },
     {
+      'id': '3',
       'name': 'Wrap de Frango',
       'price': 'R\$ 14,50',
+      'priceValue': 14.50,
       'image': '🌯',
-      'category': 'Lanches'
+      'category': 'Lanches',
+      'description': 'Tortilla integral, 180g'
     },
     {
+      'id': '4',
       'name': 'Suco de Laranja',
       'price': 'R\$ 8,50',
+      'priceValue': 8.50,
       'image': '🧃',
-      'category': 'Bebidas'
+      'category': 'Bebidas',
+      'description': '300ml natural'
     },
     {
+      'id': '5',
       'name': 'Água de Coco',
       'price': 'R\$ 6,00',
+      'priceValue': 6.00,
       'image': '🥥',
-      'category': 'Bebidas'
+      'category': 'Bebidas',
+      'description': '330ml gelada'
     },
     {
+      'id': '6',
       'name': 'Smoothie Verde',
       'price': 'R\$ 12,00',
+      'priceValue': 12.00,
       'image': '🥤',
-      'category': 'Bebidas'
+      'category': 'Bebidas',
+      'description': '400ml detox'
     },
     {
+      'id': '7',
       'name': 'Brownie Fit',
       'price': 'R\$ 6,90',
+      'priceValue': 6.90,
       'image': '🍫',
-      'category': 'Doces'
+      'category': 'Doces',
+      'description': 'Sem açúcar, 80g'
     },
     {
+      'id': '8',
       'name': 'Pudim de Chia',
       'price': 'R\$ 8,50',
+      'priceValue': 8.50,
       'image': '🍮',
-      'category': 'Doces'
+      'category': 'Doces',
+      'description': 'Vegano, 120g'
     },
     {
+      'id': '9',
       'name': 'Cookie Integral',
       'price': 'R\$ 4,90',
+      'priceValue': 4.90,
       'image': '🍪',
-      'category': 'Doces'
+      'category': 'Doces',
+      'description': 'Aveia e mel, 60g'
     },
     {
+      'id': '10',
       'name': 'Coxinha',
       'price': 'R\$ 4,50',
+      'priceValue': 4.50,
       'image': '🥟',
-      'category': 'Salgados'
+      'category': 'Salgados',
+      'description': 'Frango desfiado, 90g'
     },
     {
+      'id': '11',
       'name': 'Pastel Assado',
       'price': 'R\$ 5,90',
+      'priceValue': 5.90,
       'image': '🥟',
-      'category': 'Salgados'
+      'category': 'Salgados',
+      'description': 'Queijo e presunto, 100g'
     },
     {
+      'id': '12',
       'name': 'Esfirra de Espinafre',
       'price': 'R\$ 6,50',
+      'priceValue': 6.50,
       'image': '🥙',
-      'category': 'Salgados'
+      'category': 'Salgados',
+      'description': 'Massa integral, 110g'
     },
     {
+      'id': '13',
       'name': 'Maçã',
       'price': 'R\$ 3,50',
+      'priceValue': 3.50,
       'image': '🍎',
-      'category': 'Frutas'
+      'category': 'Frutas',
+      'description': 'Gala orgânica, 200g'
     },
     {
+      'id': '14',
       'name': 'Banana',
       'price': 'R\$ 2,90',
+      'priceValue': 2.90,
       'image': '🍌',
-      'category': 'Frutas'
+      'category': 'Frutas',
+      'description': 'Prata madura, 150g'
     },
     {
+      'id': '15',
       'name': 'Salada de Frutas',
       'price': 'R\$ 9,90',
+      'priceValue': 9.90,
       'image': '🥗',
-      'category': 'Frutas'
+      'category': 'Frutas',
+      'description': 'Mix tropical, 250g'
     },
   ];
 
@@ -183,16 +257,19 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const FaIcon(
-              FontAwesomeIcons.bars,
-              color: Colors.white,
-              size: 20,
+          GestureDetector(
+            onTap: () => _showDrawer(context),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppTheme.surfaceColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const FaIcon(
+                FontAwesomeIcons.bars,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
           ).animate().fadeIn().slideX(begin: -0.3),
           const Spacer(),
@@ -232,24 +309,30 @@ class _HomeScreenState extends State<HomeScreen> {
                     size: 20,
                   ),
                 ),
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppTheme.secondaryColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      '3',
-                      style: GoogleFonts.poppins(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                ListenableBuilder(
+                  listenable: _cartService,
+                  builder: (context, child) {
+                    if (_cartService.totalItems == 0) return const SizedBox.shrink();
+                    return Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: AppTheme.secondaryColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          _cartService.totalItems.toString(),
+                          style: GoogleFonts.poppins(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -479,6 +562,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
+                        const SizedBox(height: 4),
+                        Text(
+                          product['description'],
+                          style: GoogleFonts.poppins(
+                            color: Colors.white.withOpacity(0.6),
+                            fontSize: 11,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         const Spacer(),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -491,18 +584,21 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontSize: 16,
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
+                            GestureDetector(
+                              onTap: () => _addToCart(product),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const FaIcon(
-                                FontAwesomeIcons.plus,
-                                color: Colors.white,
-                                size: 12,
+                                child: const FaIcon(
+                                  FontAwesomeIcons.plus,
+                                  color: Colors.white,
+                                  size: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -544,7 +640,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => Navigator.pushNamed(context, '/history'),
             child: _buildNavItem(FontAwesomeIcons.clockRotateLeft, 'Histórico', false),
           ),
-          _buildNavItem(FontAwesomeIcons.heart, 'Favoritos', false),
+          GestureDetector(
+            onTap: () => Navigator.pushNamed(context, '/offers'),
+            child: _buildNavItem(FontAwesomeIcons.tags, 'Ofertas', false),
+          ),
           GestureDetector(
             onTap: () => Navigator.pushNamed(context, '/profile'),
             child: _buildNavItem(FontAwesomeIcons.user, 'Perfil', false),
@@ -584,6 +683,113 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  void _showDrawer(BuildContext context) {
+    final appProvider = Provider.of<AppProvider>(context, listen: false);
+    
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: const BoxDecoration(
+          color: AppTheme.surfaceColor,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(25),
+            topRight: Radius.circular(25),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  _buildDrawerItem(
+                    FontAwesomeIcons.shoppingCart,
+                    appProvider.translate('cart') ?? 'Carrinho',
+                    () => Navigator.pushNamed(context, '/cart'),
+                  ),
+                  _buildDrawerItem(
+                    FontAwesomeIcons.clockRotateLeft,
+                    appProvider.translate('history') ?? 'Histórico',
+                    () => Navigator.pushNamed(context, '/history'),
+                  ),
+                  _buildDrawerItem(
+                    FontAwesomeIcons.tags,
+                    appProvider.translate('offers') ?? 'Ofertas',
+                    () => Navigator.pushNamed(context, '/offers'),
+                  ),
+                  _buildDrawerItem(
+                    FontAwesomeIcons.bell,
+                    appProvider.translate('notifications') ?? 'Notificações',
+                    () => Navigator.pushNamed(context, '/notifications'),
+                  ),
+                  _buildDrawerItem(
+                    FontAwesomeIcons.creditCard,
+                    appProvider.translate('payments') ?? 'Pagamentos',
+                    () => Navigator.pushNamed(context, '/payments'),
+                  ),
+                  _buildDrawerItem(
+                    FontAwesomeIcons.user,
+                    appProvider.translate('profile') ?? 'Perfil',
+                    () => Navigator.pushNamed(context, '/profile'),
+                  ),
+                  _buildDrawerItem(
+                    FontAwesomeIcons.gear,
+                    appProvider.translate('settings') ?? 'Configurações',
+                    () => Navigator.pushNamed(context, '/settings'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem(IconData icon, String title, VoidCallback onTap) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppTheme.primaryColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: FaIcon(
+          icon,
+          color: AppTheme.primaryColor,
+          size: 18,
+        ),
+      ),
+      title: Text(
+        title,
+        style: GoogleFonts.poppins(
+          color: Colors.white,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: const FaIcon(
+        FontAwesomeIcons.chevronRight,
+        color: Colors.white54,
+        size: 14,
+      ),
+      onTap: () {
+        Navigator.pop(context);
+        onTap();
+      },
     );
   }
 

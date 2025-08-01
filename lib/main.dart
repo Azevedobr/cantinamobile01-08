@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
 import 'theme/app_theme.dart';
 import 'widgets/custom_text_field.dart';
 import 'widgets/gradient_button.dart';
@@ -11,13 +12,25 @@ import 'screens/cart_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/edit_profile_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/offers_screen.dart';
+import 'screens/payments_screen.dart';
+import 'screens/notifications_screen.dart';
+import 'screens/settings_screen.dart';
+import 'screens/change_password_screen.dart';
+import 'screens/terms_screen.dart';
+import 'screens/privacy_screen.dart';
 import 'models/cart_item.dart';
 import 'utils/responsive.dart';
 import 'utils/mobile_config.dart';
+import 'providers/app_provider.dart';
 
 void main() {
-  MobileConfig.configureMobile();
-  runApp(const FinnTechApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => AppProvider(),
+      child: const FinnTechApp(),
+    ),
+  );
 }
 
 class FinnTechApp extends StatelessWidget {
@@ -25,21 +38,32 @@ class FinnTechApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'FinnTech',
-      theme: AppTheme.theme,
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SplashScreen(),
-        '/login': (context) => const LoginScreen(),
-        '/register': (context) => const RegisterScreen(),
-        '/forgot-password': (context) => const ForgotPasswordScreen(),
-        '/home': (context) => const HomeScreen(),
-        '/cart': (context) => const CartScreen(),
-        '/profile': (context) => const ProfileScreen(),
-        '/edit-profile': (context) => const EditProfileScreen(),
-        '/history': (context) => const HistoryScreen(),
+    return Consumer<AppProvider>(
+      builder: (context, appProvider, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'FinnTech',
+          theme: AppTheme.darkTheme,
+          initialRoute: '/',
+          routes: {
+            '/': (context) => const SplashScreen(),
+            '/login': (context) => const LoginScreen(),
+            '/register': (context) => const RegisterScreen(),
+            '/forgot-password': (context) => const ForgotPasswordScreen(),
+            '/home': (context) => const HomeScreen(),
+            '/cart': (context) => const CartScreen(),
+            '/profile': (context) => const ProfileScreen(),
+            '/edit-profile': (context) => const EditProfileScreen(),
+            '/history': (context) => const HistoryScreen(),
+            '/offers': (context) => const OffersScreen(),
+            '/payments': (context) => const PaymentsScreen(),
+            '/notifications': (context) => const NotificationsScreen(),
+            '/settings': (context) => const SettingsScreen(),
+            '/change-password': (context) => const ChangePasswordScreen(),
+            '/terms': (context) => const TermsScreen(),
+            '/privacy': (context) => const PrivacyScreen(),
+          },
+        );
       },
     );
   }

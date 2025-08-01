@@ -4,6 +4,7 @@ import '../models/cart_item.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_button.dart';
 import '../services/order_service.dart';
+import '../services/cart_service.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -14,53 +15,14 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   PaymentMethod? selectedPaymentMethod;
-  
-  List<CartItem> cartItems = [
-    CartItem(
-      id: '1',
-      name: 'Salada Caesar',
-      price: 24.90,
-      image: '🥗',
-      quantity: 1,
-    ),
-    CartItem(
-      id: '2',
-      name: 'Smoothie Verde',
-      price: 18.50,
-      image: '🥤',
-      quantity: 2,
-    ),
-    CartItem(
-      id: '3',
-      name: 'Bowl de Açaí',
-      price: 22.00,
-      image: '🍓',
-      quantity: 1,
-    ),
-  ];
-
-  double get totalAmount {
-    return cartItems.fold(0, (sum, item) => sum + item.totalPrice);
-  }
+  final CartService _cartService = CartService();
 
   void removeItem(String id) {
-    setState(() {
-      cartItems.removeWhere((item) => item.id == id);
-    });
+    _cartService.removeItem(id);
   }
 
   void updateQuantity(String id, int newQuantity) {
-    if (newQuantity <= 0) {
-      removeItem(id);
-      return;
-    }
-    
-    setState(() {
-      final index = cartItems.indexWhere((item) => item.id == id);
-      if (index != -1) {
-        cartItems[index].quantity = newQuantity;
-      }
-    });
+    _cartService.updateQuantity(id, newQuantity);
   }
 
   @override
@@ -75,23 +37,29 @@ class _CartScreenState extends State<CartScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: cartItems.isEmpty
-          ? _buildEmptyCart()
-          : Column(
-              children: [
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: cartItems.length,
-                    itemBuilder: (context, index) {
-                      return _buildCartItem(cartItems[index]);
-                    },
-                  ),
-                ),
-                _buildPaymentSection(),
-                _buildTotalSection(),
-              ],
-            ),
+      body: ListenableBuilder(
+        listenable: _cartService,
+        builder: (context, child) {
+          final cartItems = _cartService.items;
+          return cartItems.isEmpty
+              ? _buildEmptyCart()
+              : Column(
+                  children: [
+                    Expanded(
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: cartItems.length,
+                        itemBuilder: (context, index) {
+                          return _buildCartItem(cartItems[index]);
+                        },
+                      ),
+                    ),
+                    _buildPaymentSection(),
+                    _buildTotalSection(),
+                  ],
+                );
+        },
+      ),
     );
   }
 
@@ -328,7 +296,7 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                 ),
                 Text(
-                  'R\$ ${totalAmount.toStringAsFixed(2)}',
+                  'R\$ ${_cartService.totalAmount.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -364,8 +332,8 @@ class _CartScreenState extends State<CartScreen> {
 
     // Criar o pedido e adicionar ao histórico
     final order = OrderService().createOrder(
-      items: cartItems,
-      total: totalAmount,
+      items: _cartService.items,
+      total: _cartService.totalAmount,
       paymentMethod: selectedPaymentMethod!,
     );
 
@@ -408,7 +376,7 @@ class _CartScreenState extends State<CartScreen> {
               style: const TextStyle(color: Colors.white70),
             ),
             Text(
-              'Total: R\$ ${totalAmount.toStringAsFixed(2)}',
+              'Total: R\$ ${_cartService.totalAmount.toStringAsFixed(2)}',
               style: const TextStyle(color: Colors.white70),
             ),
             const SizedBox(height: 16),
@@ -460,8 +428,8 @@ class _CartScreenState extends State<CartScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
+              _cartService.clearCart();
               setState(() {
-                cartItems.clear();
                 selectedPaymentMethod = null;
               });
               
