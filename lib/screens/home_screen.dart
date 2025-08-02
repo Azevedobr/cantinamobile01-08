@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -18,6 +19,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _categoryScrollController = ScrollController();
   int _selectedCategoryIndex = 0;
   String _searchQuery = '';
   final CartService _cartService = CartService();
@@ -48,43 +50,51 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<String> _categories = [
     'Todos',
-    'Lanches',
+    'Salgadinho',
     'Bebidas',
     'Doces',
-    'Salgados',
-    'Frutas'
+    'Sorvetes'
   ];
 
   final List<Map<String, dynamic>> _allProducts = [
     {
       'id': '1',
-      'name': 'Sanduíche Natural',
-      'price': 'R\$ 12,90',
-      'priceValue': 12.90,
-      'image': '🥪',
-      'category': 'Lanches',
-      'description': 'Pão integral, 150g'
+      'name': 'Chips de Batata',
+      'price': 'R\$ 3,50',
+      'priceValue': 3.50,
+      'image': '🍟',
+      'category': 'Salgadinho',
+      'description': 'Crocante, 50g'
     },
     {
       'id': '2',
-      'name': 'Hambúrguer Vegano',
-      'price': 'R\$ 15,90',
-      'priceValue': 15.90,
-      'image': '🍔',
-      'category': 'Lanches',
-      'description': 'Blend vegetal, 200g'
+      'name': 'Doritos',
+      'price': 'R\$ 4,90',
+      'priceValue': 4.90,
+      'image': '🌶️',
+      'category': 'Salgadinho',
+      'description': 'Nacho cheese, 55g'
     },
     {
       'id': '3',
-      'name': 'Wrap de Frango',
-      'price': 'R\$ 14,50',
-      'priceValue': 14.50,
-      'image': '🌯',
-      'category': 'Lanches',
-      'description': 'Tortilla integral, 180g'
+      'name': 'Cheetos',
+      'price': 'R\$ 4,50',
+      'priceValue': 4.50,
+      'image': '🧀',
+      'category': 'Salgadinho',
+      'description': 'Queijo, 45g'
     },
     {
       'id': '4',
+      'name': 'Pipoca Doce',
+      'price': 'R\$ 3,90',
+      'priceValue': 3.90,
+      'image': '🍿',
+      'category': 'Salgadinho',
+      'description': 'Caramelizada, 40g'
+    },
+    {
+      'id': '5',
       'name': 'Suco de Laranja',
       'price': 'R\$ 8,50',
       'priceValue': 8.50,
@@ -93,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
       'description': '300ml natural'
     },
     {
-      'id': '5',
+      'id': '6',
       'name': 'Água de Coco',
       'price': 'R\$ 6,00',
       'priceValue': 6.00,
@@ -102,94 +112,94 @@ class _HomeScreenState extends State<HomeScreen> {
       'description': '330ml gelada'
     },
     {
-      'id': '6',
-      'name': 'Smoothie Verde',
-      'price': 'R\$ 12,00',
-      'priceValue': 12.00,
+      'id': '7',
+      'name': 'Refrigerante',
+      'price': 'R\$ 5,50',
+      'priceValue': 5.50,
       'image': '🥤',
       'category': 'Bebidas',
-      'description': '400ml detox'
+      'description': 'Coca-Cola, 350ml'
     },
     {
-      'id': '7',
-      'name': 'Brownie Fit',
+      'id': '8',
+      'name': 'Água Mineral',
+      'price': 'R\$ 2,50',
+      'priceValue': 2.50,
+      'image': '💧',
+      'category': 'Bebidas',
+      'description': '500ml gelada'
+    },
+    {
+      'id': '9',
+      'name': 'Chocolate',
       'price': 'R\$ 6,90',
       'priceValue': 6.90,
       'image': '🍫',
       'category': 'Doces',
-      'description': 'Sem açúcar, 80g'
+      'description': 'Ao leite, 80g'
     },
     {
-      'id': '8',
-      'name': 'Pudim de Chia',
-      'price': 'R\$ 8,50',
-      'priceValue': 8.50,
-      'image': '🍮',
+      'id': '10',
+      'name': 'Bala de Goma',
+      'price': 'R\$ 3,50',
+      'priceValue': 3.50,
+      'image': '🍬',
       'category': 'Doces',
-      'description': 'Vegano, 120g'
+      'description': 'Sortidas, 100g'
     },
     {
-      'id': '9',
-      'name': 'Cookie Integral',
+      'id': '11',
+      'name': 'Cookie',
       'price': 'R\$ 4,90',
       'priceValue': 4.90,
       'image': '🍪',
       'category': 'Doces',
-      'description': 'Aveia e mel, 60g'
-    },
-    {
-      'id': '10',
-      'name': 'Coxinha',
-      'price': 'R\$ 4,50',
-      'priceValue': 4.50,
-      'image': '🥟',
-      'category': 'Salgados',
-      'description': 'Frango desfiado, 90g'
-    },
-    {
-      'id': '11',
-      'name': 'Pastel Assado',
-      'price': 'R\$ 5,90',
-      'priceValue': 5.90,
-      'image': '🥟',
-      'category': 'Salgados',
-      'description': 'Queijo e presunto, 100g'
+      'description': 'Chocolate, 60g'
     },
     {
       'id': '12',
-      'name': 'Esfirra de Espinafre',
-      'price': 'R\$ 6,50',
-      'priceValue': 6.50,
-      'image': '🥙',
-      'category': 'Salgados',
-      'description': 'Massa integral, 110g'
+      'name': 'Pirulito',
+      'price': 'R\$ 1,50',
+      'priceValue': 1.50,
+      'image': '🍭',
+      'category': 'Doces',
+      'description': 'Sabores variados'
     },
     {
       'id': '13',
-      'name': 'Maçã',
-      'price': 'R\$ 3,50',
-      'priceValue': 3.50,
-      'image': '🍎',
-      'category': 'Frutas',
-      'description': 'Gala orgânica, 200g'
+      'name': 'Sorvete de Chocolate',
+      'price': 'R\$ 8,90',
+      'priceValue': 8.90,
+      'image': '🍦',
+      'category': 'Sorvetes',
+      'description': 'Cremoso, 120ml'
     },
     {
       'id': '14',
-      'name': 'Banana',
-      'price': 'R\$ 2,90',
-      'priceValue': 2.90,
-      'image': '🍌',
-      'category': 'Frutas',
-      'description': 'Prata madura, 150g'
+      'name': 'Picolé de Frutas',
+      'price': 'R\$ 4,50',
+      'priceValue': 4.50,
+      'image': '🍧',
+      'category': 'Sorvetes',
+      'description': 'Natural, 80ml'
     },
     {
       'id': '15',
-      'name': 'Salada de Frutas',
+      'name': 'Açaí no Copinho',
+      'price': 'R\$ 12,90',
+      'priceValue': 12.90,
+      'image': '🍨',
+      'category': 'Sorvetes',
+      'description': 'Com granola, 200ml'
+    },
+    {
+      'id': '16',
+      'name': 'Milkshake',
       'price': 'R\$ 9,90',
       'priceValue': 9.90,
-      'image': '🥗',
-      'category': 'Frutas',
-      'description': 'Mix tropical, 250g'
+      'image': '🥤',
+      'category': 'Sorvetes',
+      'description': 'Morango, 300ml'
     },
   ];
 
@@ -400,57 +410,88 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategories() {
     return Container(
-      height: 60,
+      height: 80,
       margin: const EdgeInsets.symmetric(vertical: 20),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        itemCount: _categories.length,
-        itemBuilder: (context, index) {
-          final isSelected = index == _selectedCategoryIndex;
-          return GestureDetector(
-            onTap: () {
-              setState(() {
-                _selectedCategoryIndex = index;
-              });
-            },
-            child: Container(
-              margin: const EdgeInsets.only(right: 12),
-              padding: EdgeInsets.symmetric(
-                horizontal: Responsive.wp(context, 5),
-                vertical: 12,
-              ),
-              decoration: BoxDecoration(
-                gradient: isSelected
-                    ? const LinearGradient(
-                        colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
-                      )
-                    : null,
-                color: isSelected ? null : AppTheme.surfaceColor,
-                borderRadius: BorderRadius.circular(25),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: AppTheme.primaryColor.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Center(
-                child: Text(
-                  _categories[index],
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                    fontSize: Responsive.sp(context, 14),
+      child: Listener(
+        onPointerSignal: (pointerSignal) {
+          if (pointerSignal is PointerScrollEvent) {
+            final double scrollDelta = pointerSignal.scrollDelta.dy;
+            _categoryScrollController.animateTo(
+              _categoryScrollController.offset + scrollDelta,
+              duration: const Duration(milliseconds: 100),
+              curve: Curves.easeOut,
+            );
+          }
+        },
+        child: Scrollbar(
+          controller: _categoryScrollController,
+          thumbVisibility: true,
+          child: ListView.builder(
+            controller: _categoryScrollController,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            physics: const BouncingScrollPhysics(),
+            itemCount: _categories.length,
+            itemBuilder: (context, index) {
+              final isSelected = index == _selectedCategoryIndex;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _selectedCategoryIndex = index;
+                  });
+                },
+                child: Container(
+                  margin: EdgeInsets.only(
+                    right: index == _categories.length - 1 ? 20 : 16,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 16,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 120,
+                    minHeight: 60,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: isSelected
+                        ? const LinearGradient(
+                            colors: [AppTheme.primaryColor, Color(0xFF8B7EFF)],
+                          )
+                        : null,
+                    color: isSelected ? null : AppTheme.surfaceColor,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: AppTheme.primaryColor.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                  ),
+                  child: Center(
+                    child: Text(
+                      _categories[index],
+                      style: GoogleFonts.poppins(
+                        color: Colors.white,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                        fontSize: 16,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ).animate(delay: (index * 100).ms).fadeIn().slideX(begin: 0.3);
-        },
+              ).animate(delay: (index * 100).ms).fadeIn().slideX(begin: 0.3);
+            },
+          ),
+        ),
       ),
     );
   }
@@ -796,6 +837,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _categoryScrollController.dispose();
     super.dispose();
   }
 }
